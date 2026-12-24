@@ -205,8 +205,7 @@
 
   function applyDocumentMeta(profile) {
     const name = (profile && profile.name) || 'Iván Martín Molina';
-    const suffix = i18n.t('meta.titleSuffix');
-    const title = `${name} · ${suffix}`;
+    const title = name;
     const description = i18n.t('meta.description');
     document.title = title;
 
@@ -538,15 +537,78 @@
 
   let openProjectId = null;
 
+  function sameProjectId(a, b) {
+    return a != null && b != null && String(a) === String(b);
+  }
+
+  function settleProjectDetail(article, open) {
+    article.classList.toggle('is-open-ready', Boolean(open));
+  }
+
+  function syncProjectOpenState({ scrollOpen = false } = {}) {
+    const reduce = prefersReduce();
+    let openedArticle = null;
+
+    els.projectList.querySelectorAll('.project-item').forEach((article) => {
+      const open = sameProjectId(article.dataset.projectId, openProjectId);
+      const wrap = article.querySelector('.project-detail-wrap');
+      const toggle = article.querySelector('.project-toggle');
+      const wasOpen = article.classList.contains('is-open');
+
+      article.classList.toggle('is-open', open);
+      if (toggle) toggle.setAttribute('aria-expanded', String(open));
+      if (wrap) {
+        wrap.setAttribute('aria-hidden', open ? 'false' : 'true');
+        wrap.inert = !open;
+      }
+
+      if (!open) {
+        settleProjectDetail(article, false);
+        return;
+      }
+
+      openedArticle = article;
+      if (reduce || wasOpen) {
+        settleProjectDetail(article, true);
+        return;
+      }
+
+      settleProjectDetail(article, false);
+      if (!wrap) {
+        settleProjectDetail(article, true);
+        return;
+      }
+
+      const onEnd = (event) => {
+        if (event.target !== wrap || event.propertyName !== 'grid-template-rows') return;
+        wrap.removeEventListener('transitionend', onEnd);
+        if (article.classList.contains('is-open')) settleProjectDetail(article, true);
+      };
+      wrap.addEventListener('transitionend', onEnd);
+      window.setTimeout(() => {
+        wrap.removeEventListener('transitionend', onEnd);
+        if (article.classList.contains('is-open')) settleProjectDetail(article, true);
+      }, 560);
+    });
+
+    if (scrollOpen && openedArticle) {
+      openedArticle.scrollIntoView({
+        behavior: reduce ? 'auto' : 'smooth',
+        block: 'nearest'
+      });
+    }
+  }
+
   function renderProjects() {
     const items = data.projects || [];
     els.projectList.innerHTML = '';
     els.projectsEmpty.hidden = items.length > 0;
 
     items.forEach((project, index) => {
-      const isOpen = openProjectId === project.id;
+      const isOpen = sameProjectId(openProjectId, project.id);
       const article = document.createElement('article');
       article.className = `project-item reveal is-visible${isOpen ? ' is-open' : ''}`;
+      article.dataset.projectId = String(project.id);
       const delay = Math.min(index, 4);
       if (delay) article.classList.add(`reveal-delay-${delay}`);
 
@@ -558,10 +620,12 @@
       const files = assets.filter((a) => a.kind === 'file');
 
       const thumbUrl = projectThumbUrl(project, shots);
+      const detailId = `project-detail-${String(project.id).replace(/[^a-zA-Z0-9_-]/g, '')}`;
       const toggle = document.createElement('button');
       toggle.type = 'button';
       toggle.className = `project-toggle${thumbUrl ? ' project-toggle--with-thumb' : ''}`;
       toggle.setAttribute('aria-expanded', String(isOpen));
+      toggle.setAttribute('aria-controls', detailId);
       toggle.innerHTML = `
         ${thumbUrl ? '<span class="project-thumb"><img alt="" loading="lazy" decoding="async"></span>' : ''}
         <div class="project-toggle-copy">
@@ -583,11 +647,9 @@
       toggle.querySelector('.project-desc').textContent = desc;
       fillTechTokens(toggle.querySelector('.project-tech'), project.tech || '');
       toggle.addEventListener('click', () => {
-        openProjectId = isOpen ? null : project.id;
-        renderProjects();
-        if (!isOpen) {
-          article.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
+        const willOpen = !sameProjectId(openProjectId, project.id);
+        openProjectId = willOpen ? project.id : null;
+        syncProjectOpenState({ scrollOpen: willOpen });
       });
 
       const actions = document.createElement('div');
@@ -630,9 +692,15 @@
       article.appendChild(toggle);
       article.appendChild(actions);
 
-      if (isOpen) {
-        const detail = document.createElement('div');
-        detail.className = thumbUrl ? 'project-detail project-detail--with-thumb' : 'project-detail';
+      const detailWrap = document.createElement('div');
+      detailWrap.className = 'project-detail-wrap';
+      detailWrap.id = detailId;
+      detailWrap.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+      detailWrap.inert = !isOpen;
+      detailWrap.addEventListener('click', (event) => event.stopPropagation());
+
+      const detail = document.createElement('div');
+      detail.className = thumbUrl ? 'project-detail project-detail--with-thumb' : 'project-detail';
         // Logo solo en la fila (thumb); no repetirlo en el detalle.
         const hasLogo = project.image_url && !isQrAssetUrl(project.image_url);
         const detailShots = hasLogo
@@ -747,11 +815,12 @@
           detail.appendChild(empty);
         }
 
-        article.appendChild(detail);
-      }
+      detailWrap.appendChild(detail);
+      article.appendChild(detailWrap);
 
       els.projectList.appendChild(article);
     });
+    syncProjectOpenState();
     observeReveals();
   }
 

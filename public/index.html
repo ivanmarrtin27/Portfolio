@@ -4,29 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0d3b2e">
-  <meta name="description" content="Iván Martín Molina — estudiante de DAM. Apps, webs y productos propios. Busca prácticas y Erasmus+ en 2027.">
+  <meta name="description" content="Iván Martín Molina — Apps, webs y productos propios. Busca prácticas y Erasmus+ en 2027.">
   <link rel="canonical" href="https://ivanmarrtin27.github.io/Portfolio/">
   <link rel="alternate" hreflang="es" href="https://ivanmarrtin27.github.io/Portfolio/?lang=es">
   <link rel="alternate" hreflang="en" href="https://ivanmarrtin27.github.io/Portfolio/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://ivanmarrtin27.github.io/Portfolio/">
-  <meta property="og:title" content="Iván Martín Molina · Estudiante DAM">
-  <meta property="og:description" content="Estudiante de DAM. Apps, webs y productos propios. Prácticas y Erasmus+ 2027.">
+  <meta property="og:title" content="Iván Martín Molina">
+  <meta property="og:description" content="Apps, webs y productos propios. Prácticas y Erasmus+ 2027.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ivanmarrtin27.github.io/Portfolio/">
   <meta property="og:image" content="https://ivanmarrtin27.github.io/Portfolio/assets/favicon.svg">
   <meta property="og:locale" content="es_ES">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Iván Martín Molina · Estudiante DAM">
-  <meta name="twitter:description" content="Estudiante de DAM. Apps, webs y productos propios. Prácticas y Erasmus+ 2027.">
+  <meta name="twitter:title" content="Iván Martín Molina">
+  <meta name="twitter:description" content="Apps, webs y productos propios. Prácticas y Erasmus+ 2027.">
   <meta name="twitter:image" content="https://ivanmarrtin27.github.io/Portfolio/assets/favicon.svg">
-  <title>Iván Martín Molina · Estudiante DAM</title>
+  <title>Iván Martín Molina</title>
   <link rel="icon" href="assets/favicon.svg?v=code1" type="image/svg+xml" data-site-href="icon">
   <link rel="apple-touch-icon" href="assets/favicon.svg?v=code1" data-site-href="apple">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=hero12">
+  <link rel="stylesheet" href="styles.css?v=hero19">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -34,7 +34,6 @@
     "name": "Iván Martín Molina",
     "url": "https://ivanmarrtin27.github.io/Portfolio/",
     "email": "mailto:ivanmarrtin2703@gmail.com",
-    "jobTitle": "Multiplatform Application Development (DAM) student",
     "sameAs": [
       "https://github.com/ivanmarrtin27",
       "https://www.linkedin.com/in/iván-martín-molina-34b652432/"
@@ -80,13 +79,231 @@
 
   <main id="top" class="scenes">
     <section class="scene hero" data-scene="top" data-glow>
+      <div class="hero-field" aria-hidden="true">
+        <div class="hero-code-panel">
+          <div class="hero-code-col hero-code-col--left">
+            <div class="hero-code-col__track">
+              <pre>class MainScreen
+  : Activity() {
+
+  override fun
+    onCreate(
+      state: Bundle?
+    ) {
+    setContent(root)
+    bindList(rows)
+  }
+}
+
+fun bindList(
+  rows: List&lt;Row&gt;
+) {
+  adapter
+    .submitList(
+      rows
+    )
+}
+
+data class Module(
+  val id: Int,
+  val title: String,
+  val hours: Int
+)</pre>
+              <pre>class MainScreen
+  : Activity() {
+
+  override fun
+    onCreate(
+      state: Bundle?
+    ) {
+    setContent(root)
+    bindList(rows)
+  }
+}
+
+fun bindList(
+  rows: List&lt;Row&gt;
+) {
+  adapter
+    .submitList(
+      rows
+    )
+}
+
+data class Module(
+  val id: Int,
+  val title: String,
+  val hours: Int
+)</pre>
+            </div>
+          </div>
+          <div class="hero-code-right">
+            <div class="hero-code-col hero-code-col--a">
+              <div class="hero-code-col__track">
+                <pre>suspend fun fetch(
+  url: String
+): String {
+  val client =
+    OkHttpClient()
+  val req = Request
+    .Builder()
+    .url(url)
+    .build()
+  return client
+    .newCall(req)
+    .execute()
+    .body()
+    .string()
+}
+
+fun loadModules(
+  dao
+) =
+  dao.published()
+    .sortedBy {
+      it.title
+    }
+
+CREATE TABLE items (
+  id INTEGER KEY,
+  title TEXT,
+  hours INTEGER
+);</pre>
+                <pre>suspend fun fetch(
+  url: String
+): String {
+  val client =
+    OkHttpClient()
+  val req = Request
+    .Builder()
+    .url(url)
+    .build()
+  return client
+    .newCall(req)
+    .execute()
+    .body()
+    .string()
+}
+
+fun loadModules(
+  dao
+) =
+  dao.published()
+    .sortedBy {
+      it.title
+    }
+
+CREATE TABLE items (
+  id INTEGER KEY,
+  title TEXT,
+  hours INTEGER
+);</pre>
+              </div>
+            </div>
+            <div class="hero-code-col hero-code-col--b">
+              <div class="hero-code-col__track">
+                <pre>async function load(
+  url
+) {
+  const res =
+    await fetch(
+      url
+    );
+  if (!res.ok) {
+    throw Error(
+      "request"
+    );
+  }
+  return res.json();
+}
+
+function paint(
+  rows
+) {
+  const list =
+    document
+    .createElement(
+      "ul"
+    );
+  rows.forEach(
+    (row) =&gt; {
+      const item =
+        document
+    .createElement(
+          "li"
+        );
+      item
+        .textContent
+        = row.title;
+      list.append(
+        item
+      );
+    }
+  );
+  return list;
+}
+
+SELECT title, hours
+FROM modules
+WHERE published = 1
+ORDER BY title;</pre>
+                <pre>async function load(
+  url
+) {
+  const res =
+    await fetch(
+      url
+    );
+  if (!res.ok) {
+    throw Error(
+      "request"
+    );
+  }
+  return res.json();
+}
+
+function paint(
+  rows
+) {
+  const list =
+    document
+    .createElement(
+      "ul"
+    );
+  rows.forEach(
+    (row) =&gt; {
+      const item =
+        document
+    .createElement(
+          "li"
+        );
+      item
+        .textContent
+        = row.title;
+      list.append(
+        item
+      );
+    }
+  );
+  return list;
+}
+
+SELECT title, hours
+FROM modules
+WHERE published = 1
+ORDER BY title;</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="scene-glow" aria-hidden="true"></div>
       <div class="scene-inner">
         <h1 class="hero-name walk-stop display-name" id="heroName" aria-label="Iván Martín Molina">
           <span class="name-line">Iván Martín</span>
           <span class="name-line">Molina</span>
         </h1>
-        <p class="hero-eyebrow walk-stop" data-i18n="hero.eyebrow">Estudiante DAM · 2º curso</p>
+        <p class="hero-eyebrow walk-stop" data-i18n="hero.eyebrow">2º curso</p>
         <p class="hero-tagline walk-stop" id="heroTagline"></p>
         <p class="hero-status walk-stop" data-i18n="hero.status">Prácticas · Erasmus+ 2027</p>
         <div class="hero-cta walk-stop">
@@ -174,9 +391,15 @@
       </div>
     </section>
 
-    <section class="scene section" id="cv" data-scene="cv" data-glow>
-      <div class="cv-paper" aria-hidden="true"></div>
-      <div class="scene-glow" aria-hidden="true"></div>
+    <section class="scene section" id="cv" data-scene="cv">
+      <div class="cv-field" aria-hidden="true">
+        <span class="cv-aurora"></span>
+        <span class="cv-bands"></span>
+        <span class="cv-orb cv-orb--a"></span>
+        <span class="cv-orb cv-orb--b"></span>
+        <span class="cv-orb cv-orb--c"></span>
+        <span class="cv-arc"></span>
+      </div>
       <div class="scene-inner">
         <div class="section-head reveal">
           <h2 data-i18n="cv.title">Currículum</h2>
@@ -205,7 +428,7 @@
       <div class="scene-inner">
         <div class="section-head reveal">
           <h2 data-i18n="contact.title">Contacto</h2>
-          <p data-i18n="contact.lead">Si buscas un perfil DAM para prácticas, escríbeme.</p>
+          <p data-i18n="contact.lead">Si te interesa lo que hago, puedes contactar conmigo.</p>
         </div>
         <div class="contact-panel reveal" id="contactRow"></div>
       </div>
@@ -231,7 +454,7 @@
   </footer>
 
   <script src="site-base.js"></script>
-  <script src="i18n.js"></script>
-  <script src="app.js?v=hero12"></script>
+  <script src="i18n.js?v=copy1"></script>
+  <script src="app.js?v=hero19"></script>
 </body>
 </html>
