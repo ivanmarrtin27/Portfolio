@@ -311,10 +311,6 @@
       const on = activeId === 'top' ? false : id === activeId;
       link.classList.toggle('is-active', on);
     });
-
-    document.querySelectorAll('.scene-rail a[data-rail]').forEach((link) => {
-      link.classList.toggle('is-active', link.getAttribute('data-rail') === activeId);
-    });
   }
 
   let motionIo = null;

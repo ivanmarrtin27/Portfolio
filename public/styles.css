@@ -513,43 +513,6 @@ main.scenes {
   background: transparent;
 }
 
-.scene-rail {
-  position: fixed;
-  right: clamp(10px, 2vw, 22px);
-  top: 50%;
-  z-index: 35;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transform: translateY(-50%);
-}
-
-.scene-rail a {
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  text-decoration: none;
-}
-
-.scene-rail a span {
-  display: block;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  border: 1px solid rgba(63, 185, 80, 0.55);
-  background: transparent;
-  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
-}
-
-.scene-rail a.is-active span,
-.scene-rail a:hover span,
-.scene-rail a:focus-visible span {
-  background: var(--accent);
-  border-color: var(--accent);
-  transform: scale(1.25);
-}
-
 .hero-name {
   margin: 0;
   max-width: none;
@@ -1854,10 +1817,6 @@ main.scenes {
 }
 
 @media (max-width: 860px) {
-  .scene-rail {
-    display: none;
-  }
-
   .hero-name {
     font-size: clamp(2.35rem, 11vw, 4rem);
     max-width: none;
