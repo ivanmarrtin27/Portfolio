@@ -37,9 +37,8 @@
 *::after { box-sizing: border-box; }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   scroll-padding-top: var(--header-h);
-  scroll-snap-type: y proximity;
   scrollbar-color: rgba(63, 185, 80, 0.55) #070d0a;
 }
 
@@ -96,15 +95,14 @@ html.js body.is-arrived .walk-gate {
 
 .walk-gate__name {
   margin: 0;
-  max-width: 12ch;
+  max-width: none;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: clamp(2.5rem, 8vw, 5.5rem);
   line-height: 0.96;
   letter-spacing: -0.04em;
   color: var(--ink);
-  clip-path: inset(0 100% 0 0);
-  filter: blur(8px);
+  text-wrap: balance;
 }
 
 html.js body.is-walking .walk-gate__line {
@@ -426,7 +424,6 @@ main.scenes {
   flex-direction: column;
   justify-content: center;
   padding: calc(var(--header-h) + 20px) 0 48px;
-  scroll-snap-align: start;
 }
 
 .scene[data-glow] {
@@ -897,6 +894,10 @@ main.scenes {
   animation: rise 0.35s ease both;
 }
 
+.project-detail--with-thumb {
+  padding-left: calc(96px + 18px);
+}
+
 .project-detail-block h4 {
   margin: 0 0 10px;
   font-family: var(--font-display);
@@ -906,12 +907,14 @@ main.scenes {
 
 .project-docs {
   margin: 0;
+  max-width: var(--measure);
   color: #c9d1d9;
   line-height: 1.6;
 }
 
 .project-docs p {
-  margin: 0 0 0.55em;
+  margin: 0 0 0.75em;
+  text-wrap: pretty;
 }
 
 .project-docs p:last-child {
@@ -1044,8 +1047,22 @@ main.scenes {
 
 .cert-title {
   margin: 0 0 4px;
+  font-size: 1.15rem;
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+.cert-item .item-actions {
+  align-items: center;
+  gap: 12px;
+}
+
+.cert-hours {
+  color: var(--github-green);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .project-desc,
@@ -1208,6 +1225,22 @@ main.scenes {
   height: 100%;
   pointer-events: none;
   opacity: 0.28;
+}
+
+.contact-signal {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+@media (max-width: 860px) {
+  .contact-signal {
+    opacity: 0.46;
+  }
 }
 
 #cv .scene-inner,
@@ -1373,6 +1406,7 @@ main.scenes {
   flex-wrap: nowrap;
   gap: 10px;
   width: 100%;
+  max-width: 28rem;
 }
 
 .contact-channel {
@@ -1414,21 +1448,25 @@ main.scenes {
 .contact-panel.is-visible .contact-channel:nth-child(2) { transition-delay: 0.12s; }
 .contact-panel.is-visible .contact-channel:nth-child(3) { transition-delay: 0.18s; }
 
-/* Desktop: Teléfono / GitHub / LinkedIn en una sola fila baja */
+/* Desktop: Teléfono / GitHub / LinkedIn agrupados, sin estirar el ancho */
 @media (min-width: 701px) {
   .contact-channels {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: stretch;
+    width: auto;
+    max-width: 100%;
   }
 
   .contact-channel {
-    flex: 1 1 0;
-    min-width: 0;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 9.5rem;
     min-height: 48px;
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    padding: 0 12px;
+    padding: 0 16px;
     font-size: 0.9rem;
   }
 
@@ -1460,15 +1498,15 @@ main.scenes {
 
 .contact-availability {
   margin: 4px 0 0;
-  max-width: none;
+  max-width: var(--measure);
   width: 100%;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: none;
   color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.5;
+  font-size: 1rem;
+  line-height: 1.55;
   text-align: left;
   opacity: 0;
   transform: translateY(8px);
@@ -1628,8 +1666,8 @@ main.scenes {
 }
 
 @keyframes walkReveal {
-  from { clip-path: inset(0 100% 0 0); filter: blur(8px); }
-  to { clip-path: inset(0); filter: blur(0); }
+  from { opacity: 0.88; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes scrollPulse {
@@ -1685,7 +1723,6 @@ main.scenes {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-    scroll-snap-type: none;
   }
 
   body.page-ready,
@@ -1702,6 +1739,10 @@ main.scenes {
 
   .cv-code {
     opacity: 0.16;
+  }
+
+  .contact-signal {
+    opacity: 0.18;
   }
 
   html.js .walk-gate,
@@ -1978,6 +2019,10 @@ main.scenes {
     gap: 12px;
   }
 
+  .project-detail--with-thumb {
+    padding-left: calc(80px + 12px);
+  }
+
   .project-thumb {
     width: 80px;
     height: 80px;
@@ -2004,8 +2049,12 @@ main.scenes {
   }
 
   .cert-title {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     line-height: 1.35;
+  }
+
+  .cert-hours {
+    font-size: 0.85rem;
   }
 
   .cert-item .item-actions {

@@ -466,6 +466,115 @@
     });
   }
 
+  function initContactSignal() {
+    const canvas = document.getElementById('contactSignal');
+    const section = document.getElementById('contact');
+    if (!canvas || !section) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduce = prefersReduce();
+    let lines = [];
+    let raf = 0;
+    let running = false;
+
+    const resize = () => {
+      const rect = section.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      canvas.style.width = `${rect.width}px`;
+      canvas.style.height = `${rect.height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const mobile = rect.width < 700;
+      const count = mobile ? 5 : 8;
+      const pace = mobile ? 0.32 : 0.5;
+      lines = Array.from({ length: count }, (_, i) => ({
+        y: ((i + 1) / (count + 1)) * rect.height,
+        phase: (i * 97) % Math.max(rect.width, 1),
+        speed: (0.22 + (i % 3) * 0.06) * pace,
+        span: mobile ? 64 : 96
+      }));
+    };
+
+    const draw = (animate) => {
+      const w = canvas.clientWidth;
+      ctx.clearRect(0, 0, w, canvas.clientHeight);
+      ctx.lineWidth = 1;
+      lines.forEach((line) => {
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(63, 185, 80, 0.28)';
+        ctx.moveTo(0, line.y);
+        ctx.lineTo(w, line.y);
+        ctx.stroke();
+
+        const travel = w + line.span;
+        const x = ((line.phase % travel) + travel) % travel - line.span;
+        const from = Math.max(0, x);
+        const to = Math.min(w, x + line.span);
+        if (to > from) {
+          const grad = ctx.createLinearGradient(x, 0, x + line.span, 0);
+          grad.addColorStop(0, 'rgba(63, 185, 80, 0)');
+          grad.addColorStop(0.5, 'rgba(63, 185, 80, 0.95)');
+          grad.addColorStop(1, 'rgba(63, 185, 80, 0)');
+          ctx.beginPath();
+          ctx.strokeStyle = grad;
+          ctx.moveTo(from, line.y);
+          ctx.lineTo(to, line.y);
+          ctx.stroke();
+        }
+
+        if (animate) line.phase += line.speed;
+      });
+    };
+
+    const loop = () => {
+      if (!running) return;
+      draw(true);
+      raf = window.requestAnimationFrame(loop);
+    };
+
+    const start = () => {
+      if (reduce) {
+        resize();
+        draw(false);
+        return;
+      }
+      if (running) return;
+      running = true;
+      loop();
+    };
+
+    const stop = () => {
+      running = false;
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    resize();
+    draw(false);
+    if (!reduce) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) start();
+            else stop();
+          });
+        },
+        { threshold: 0.08 }
+      );
+      io.observe(section);
+      const rect = section.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < window.innerHeight) start();
+    }
+
+    window.addEventListener('resize', () => {
+      resize();
+      if (reduce || !running) draw(false);
+    });
+  }
+
   function initPointerGlow() {
     const scenes = [...document.querySelectorAll('[data-glow]')];
     if (!scenes.length) return;
@@ -554,6 +663,7 @@
     window.addEventListener('resize', onScroll, { passive: true });
     initPointerGlow();
     initCvCode();
+    initContactSignal();
 
     const reduce = prefersReduce();
     if (reduce) {
@@ -670,7 +780,7 @@
 
       if (isOpen) {
         const detail = document.createElement('div');
-        detail.className = 'project-detail';
+        detail.className = thumbUrl ? 'project-detail project-detail--with-thumb' : 'project-detail';
         // Logo solo en la fila (thumb); no repetirlo en el detalle.
         const hasLogo = project.image_url && !isQrAssetUrl(project.image_url);
         const detailShots = hasLogo
@@ -805,22 +915,28 @@
       if (delay) article.classList.add(`reveal-delay-${delay}`);
 
       const title = i18n.pick(cert.title_es, cert.title_en);
-      const metaParts = [cert.issuer, cert.issued_at].filter((part) => String(part || '').trim());
-      const meta = metaParts.join(' · ');
+      const issuer = String(cert.issuer || '').trim();
+      const hours = String(cert.issued_at || '').trim();
 
       const copy = document.createElement('div');
       copy.className = 'cert-copy';
-      copy.innerHTML = `<h3 class="cert-title"></h3><p class="cert-meta"></p>`;
+      copy.innerHTML = '<h3 class="cert-title"></h3>';
       copy.querySelector('.cert-title').textContent = title;
-      const metaEl = copy.querySelector('.cert-meta');
-      if (meta) {
-        metaEl.textContent = meta;
-      } else {
-        metaEl.remove();
+      if (issuer) {
+        const metaEl = document.createElement('p');
+        metaEl.className = 'cert-meta';
+        metaEl.textContent = issuer;
+        copy.appendChild(metaEl);
       }
 
       const actions = document.createElement('div');
       actions.className = 'item-actions';
+      if (hours) {
+        const hoursEl = document.createElement('span');
+        hoursEl.className = 'cert-hours';
+        hoursEl.textContent = hours;
+        actions.appendChild(hoursEl);
+      }
       if (cert.file_url) {
         const a = document.createElement('a');
         a.className = 'btn btn-ghost';
@@ -1085,9 +1201,9 @@
             description_en:
               'Football predictions with a Poisson model: matches, tips/Top 10, hit tracking and Premium. Cloudflare Pages + Worker + D1.',
             docs_es:
-              'Versión: v1.1 (Houdini Analytics).\n\nEstado: producto usable en pages.dev (auth + Premium activos).\n\nNota: la URL actual (.pages.dev) es temporal; más adelante dominio propio (.es o .com).\n\nStack: Cloudflare Pages, Worker, D1; UI HTML/CSS/JS (PWA); sync de fixtures/odds.\n\nFeatures: Partidos (hoy/live), Top 10 del día, Aciertos / Stats, explorador de Ligas, auth (registro/login/Google) y Premium (Stripe).\n\nModelo: Poisson + mercados tip (O/U, BTTS, DC, extras). Tips orientativos; no garantizan acierto ni beneficio.\n\nRoadmap:\n1) Dominio propio (.es o .com)\n\nDemo: https://houdini-analytics.pages.dev\nCódigo (web): https://github.com/ivanmarrtin27/Houdini-Analytics-v1.1\nCLI / CMD: https://github.com/ivanmarrtin27/Houdini-Analytics-CMD',
+              'Houdini Analytics v1.1 es un producto usable en pages.dev, con autenticación y Premium activos. Predice partidos de fútbol con un modelo Poisson y cubre partidos de hoy y en directo, el Top 10 del día, aciertos y estadísticas, el explorador de ligas, registro o inicio de sesión con Google y Premium con Stripe. Está hecho con Cloudflare Pages, Worker y D1; la interfaz es HTML, CSS y JavaScript en PWA, con sincronización de partidos y cuotas.\n\nLos tips son orientativos y no garantizan acierto ni beneficio. La dirección actual en pages.dev es temporal; el siguiente paso es un dominio propio .es o .com.\n\nCLI: https://github.com/ivanmarrtin27/Houdini-Analytics-CMD',
             docs_en:
-              'Version: v1.1 (Houdini Analytics).\n\nStatus: usable product on pages.dev (auth + Premium live).\n\nNote: the current .pages.dev URL is temporary; a proper .es or .com domain will come later.\n\nStack: Cloudflare Pages, Worker, D1; HTML/CSS/JS UI (PWA); fixture/odds sync.\n\nFeatures: Matches (today/live), daily Top 10, Hits / tip Stats, Leagues explorer, auth (sign-up/login/Google) and Premium (Stripe).\n\nModel: Poisson + tip markets (O/U, BTTS, DC, extras). Tips are indicative; they do not guarantee hits or profit.\n\nRoadmap:\n1) Custom domain (.es or .com)\n\nDemo: https://houdini-analytics.pages.dev\nCode (web): https://github.com/ivanmarrtin27/Houdini-Analytics-v1.1\nCLI / CMD: https://github.com/ivanmarrtin27/Houdini-Analytics-CMD',
+              'Houdini Analytics v1.1 is a usable product on pages.dev, with sign-in and Premium live. It predicts football matches with a Poisson model and covers today’s and live matches, the daily Top 10, hits and stats, the leagues explorer, sign-up or login with Google, and Premium with Stripe. It runs on Cloudflare Pages, Worker and D1; the interface is HTML, CSS and JavaScript as a PWA, with fixture and odds sync.\n\nTips are indicative and do not guarantee hits or profit. The current pages.dev address is temporary; the next step is a custom .es or .com domain.\n\nCLI: https://github.com/ivanmarrtin27/Houdini-Analytics-CMD',
             tech: 'Cloudflare Pages, Workers, D1, JavaScript, PWA',
             live_url: 'https://houdini-analytics.pages.dev',
             repo_url: 'https://github.com/ivanmarrtin27/Houdini-Analytics-v1.1',
