@@ -29,6 +29,7 @@
     certsEmpty: document.getElementById('certsEmpty'),
     contactRow: document.getElementById('contactRow'),
     footerName: document.getElementById('footerName'),
+    walkGateName: document.getElementById('walkGateName'),
     footerCopy: document.getElementById('footerCopy'),
     navToggle: document.getElementById('navToggle'),
     nav: document.querySelector('.nav')
@@ -228,10 +229,50 @@
     });
   }
 
+  function splitDisplayName(name) {
+    const parts = String(name || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (parts.length >= 3) return [parts.slice(0, -1).join(' '), parts[parts.length - 1]];
+    if (parts.length === 2) return parts;
+    return [parts[0] || 'Portfolio'];
+  }
+
+  function setDisplayName(el, name) {
+    if (!el) return;
+    const raw = String(name || '').trim() || 'Portfolio';
+    const lines = splitDisplayName(raw);
+    el.setAttribute('aria-label', raw);
+    el.replaceChildren(
+      ...lines.map((line) => {
+        const span = document.createElement('span');
+        span.className = 'name-line';
+        span.textContent = line;
+        return span;
+      })
+    );
+  }
+
+  function placeWalkGateName() {
+    const name = els.walkGateName;
+    const hero = els.heroName;
+    if (!name || !hero || document.body.classList.contains('is-arrived')) return;
+    const rect = hero.getBoundingClientRect();
+    if (rect.width < 40 || rect.height < 20) return;
+    name.style.left = `${rect.left}px`;
+    name.style.top = `${rect.top}px`;
+    name.style.width = 'max-content';
+    name.style.right = 'auto';
+    name.classList.add('is-placed');
+  }
+
   function render() {
     const p = data.profile || {};
     applyDocumentMeta(p);
-    els.heroName.textContent = p.name || 'Portfolio';
+    const displayName = p.name || 'Portfolio';
+    setDisplayName(els.heroName, displayName);
+    setDisplayName(els.walkGateName, displayName);
     els.heroTagline.textContent = i18n.pick(p.tagline_es, p.tagline_en);
     const aboutRaw = i18n.pick(p.about_es, p.about_en);
     els.aboutText.innerHTML = '';
@@ -267,6 +308,7 @@
     i18n.setLang(i18n.lang);
     syncLangQuery(i18n.lang);
     observeReveals();
+    placeWalkGateName();
   }
 
   function clamp01(value) {
@@ -357,222 +399,34 @@
     }
 
     document.body.classList.add('is-walking');
+    let walkSyncRaf = 0;
+    const syncWalkGate = () => {
+      if (!document.body.classList.contains('is-walking')) {
+        walkSyncRaf = 0;
+        return;
+      }
+      placeWalkGateName();
+      walkSyncRaf = window.requestAnimationFrame(syncWalkGate);
+    };
+    placeWalkGateName();
+    walkSyncRaf = window.requestAnimationFrame(syncWalkGate);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(placeWalkGateName).catch(() => {});
+    }
+    window.addEventListener('resize', placeWalkGateName);
     let done = false;
     const finish = () => {
       if (done) return;
       done = true;
+      if (walkSyncRaf) window.cancelAnimationFrame(walkSyncRaf);
+      walkSyncRaf = 0;
+      window.removeEventListener('resize', placeWalkGateName);
       arrive();
     };
 
     gate.addEventListener('click', finish, { once: true });
     window.addEventListener('keydown', finish, { once: true });
     window.setTimeout(finish, 1580);
-  }
-
-  function initCvCode() {
-    const canvas = document.getElementById('cvCode');
-    const section = document.getElementById('cv');
-    if (!canvas || !section) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const glyphs = '01{}[]<>/=+*;:constlettfunctionreturn';
-    const reduce = prefersReduce();
-    let cols = [];
-    let raf = 0;
-    let running = false;
-
-    const resize = () => {
-      const rect = section.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      canvas.style.width = `${rect.width}px`;
-      canvas.style.height = `${rect.height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const size = rect.width < 700 ? 13 : 15;
-      const count = Math.max(8, Math.floor(rect.width / (size + 10)));
-      cols = Array.from({ length: count }, (_, i) => ({
-        x: 12 + i * ((rect.width - 24) / count),
-        y: Math.random() * rect.height,
-        speed: 0.35 + Math.random() * 0.55,
-        size
-      }));
-    };
-
-    const draw = (animate) => {
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      ctx.clearRect(0, 0, w, h);
-      ctx.font = `${cols[0]?.size || 14}px ui-monospace, Consolas, monospace`;
-      cols.forEach((col) => {
-        for (let n = 0; n < 8; n += 1) {
-          const ch = glyphs[(Math.floor(col.y / 16) + n) % glyphs.length];
-          const alpha = 0.08 + (n === 0 ? 0.28 : 0.12 - n * 0.01);
-          ctx.fillStyle = `rgba(63, 185, 80, ${Math.max(0.05, alpha)})`;
-          ctx.fillText(ch, col.x, col.y - n * 16);
-        }
-        if (animate) {
-          col.y += col.speed;
-          if (col.y - 8 * 16 > h) col.y = -Math.random() * 80;
-        }
-      });
-    };
-
-    const loop = () => {
-      if (!running) return;
-      draw(true);
-      raf = window.requestAnimationFrame(loop);
-    };
-
-    const start = () => {
-      if (reduce) {
-        resize();
-        draw(false);
-        return;
-      }
-      if (running) return;
-      running = true;
-      loop();
-    };
-
-    const stop = () => {
-      running = false;
-      if (raf) window.cancelAnimationFrame(raf);
-      raf = 0;
-    };
-
-    resize();
-    draw(false);
-    if (!reduce) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) start();
-            else stop();
-          });
-        },
-        { threshold: 0.08 }
-      );
-      io.observe(section);
-      const rect = section.getBoundingClientRect();
-      if (rect.bottom > 0 && rect.top < window.innerHeight) start();
-    }
-
-    window.addEventListener('resize', () => {
-      resize();
-      if (reduce || !running) draw(false);
-    });
-  }
-
-  function initContactSignal() {
-    const canvas = document.getElementById('contactSignal');
-    const section = document.getElementById('contact');
-    if (!canvas || !section) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const reduce = prefersReduce();
-    let lines = [];
-    let raf = 0;
-    let running = false;
-
-    const resize = () => {
-      const rect = section.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      canvas.style.width = `${rect.width}px`;
-      canvas.style.height = `${rect.height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const mobile = rect.width < 700;
-      const count = mobile ? 5 : 8;
-      const pace = mobile ? 0.32 : 0.5;
-      lines = Array.from({ length: count }, (_, i) => ({
-        y: ((i + 1) / (count + 1)) * rect.height,
-        phase: (i * 97) % Math.max(rect.width, 1),
-        speed: (0.22 + (i % 3) * 0.06) * pace,
-        span: mobile ? 64 : 96
-      }));
-    };
-
-    const draw = (animate) => {
-      const w = canvas.clientWidth;
-      ctx.clearRect(0, 0, w, canvas.clientHeight);
-      ctx.lineWidth = 1;
-      lines.forEach((line) => {
-        ctx.beginPath();
-        ctx.strokeStyle = 'rgba(63, 185, 80, 0.28)';
-        ctx.moveTo(0, line.y);
-        ctx.lineTo(w, line.y);
-        ctx.stroke();
-
-        const travel = w + line.span;
-        const x = ((line.phase % travel) + travel) % travel - line.span;
-        const from = Math.max(0, x);
-        const to = Math.min(w, x + line.span);
-        if (to > from) {
-          const grad = ctx.createLinearGradient(x, 0, x + line.span, 0);
-          grad.addColorStop(0, 'rgba(63, 185, 80, 0)');
-          grad.addColorStop(0.5, 'rgba(63, 185, 80, 0.95)');
-          grad.addColorStop(1, 'rgba(63, 185, 80, 0)');
-          ctx.beginPath();
-          ctx.strokeStyle = grad;
-          ctx.moveTo(from, line.y);
-          ctx.lineTo(to, line.y);
-          ctx.stroke();
-        }
-
-        if (animate) line.phase += line.speed;
-      });
-    };
-
-    const loop = () => {
-      if (!running) return;
-      draw(true);
-      raf = window.requestAnimationFrame(loop);
-    };
-
-    const start = () => {
-      if (reduce) {
-        resize();
-        draw(false);
-        return;
-      }
-      if (running) return;
-      running = true;
-      loop();
-    };
-
-    const stop = () => {
-      running = false;
-      if (raf) window.cancelAnimationFrame(raf);
-      raf = 0;
-    };
-
-    resize();
-    draw(false);
-    if (!reduce) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) start();
-            else stop();
-          });
-        },
-        { threshold: 0.08 }
-      );
-      io.observe(section);
-      const rect = section.getBoundingClientRect();
-      if (rect.bottom > 0 && rect.top < window.innerHeight) start();
-    }
-
-    window.addEventListener('resize', () => {
-      resize();
-      if (reduce || !running) draw(false);
-    });
   }
 
   function initPointerGlow() {
@@ -662,8 +516,6 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     initPointerGlow();
-    initCvCode();
-    initContactSignal();
 
     const reduce = prefersReduce();
     if (reduce) {
@@ -1087,6 +939,40 @@
       els.nav.classList.remove('is-open');
       els.navToggle?.setAttribute('aria-expanded', 'false');
     });
+  });
+
+  function headerOffset() {
+    const header = document.querySelector('.site-header');
+    return header ? Math.round(header.getBoundingClientRect().height) : 72;
+  }
+
+  function scrollToSection(id) {
+    const reduce = prefersReduce();
+    const behavior = reduce ? 'auto' : 'smooth';
+    if (!id || id === 'top') {
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
+    const target = document.getElementById(id);
+    if (!target) return;
+    const top = window.scrollY + target.getBoundingClientRect().top - headerOffset();
+    window.scrollTo({ top: Math.max(0, top), behavior });
+  }
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const href = link.getAttribute('href') || '';
+    if (href.length < 2) return;
+    const id = decodeURIComponent(href.slice(1));
+    if (id !== 'top' && !document.getElementById(id)) return;
+    event.preventDefault();
+    els.nav?.classList.remove('is-open');
+    els.navToggle?.setAttribute('aria-expanded', 'false');
+    scrollToSection(id);
+    const next = id === 'top' ? '#top' : `#${id}`;
+    if (window.location.hash !== next) history.pushState(null, '', next);
   });
 
   async function load() {

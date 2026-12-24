@@ -64,59 +64,109 @@ body.page-ready {
 }
 
 html.js .walk-gate {
+  --mx: 50%;
+  --my: 38%;
   position: fixed;
   inset: 0;
   z-index: 90;
-  display: grid;
-  align-content: center;
-  justify-items: start;
-  gap: 18px;
-  padding: 0 clamp(20px, 6vw, 72px);
+  display: block;
+  overflow: visible;
   background:
-    radial-gradient(ellipse 70% 50% at 18% 40%, rgba(34, 197, 94, 0.12), transparent 58%),
+    radial-gradient(
+      680px circle at 38% 42%,
+      rgba(34, 197, 94, 0.11),
+      rgba(13, 59, 46, 0.07) 40%,
+      transparent 70%
+    ),
     #070d0a;
   pointer-events: auto;
-  clip-path: inset(0);
-  transition: clip-path 0.78s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  opacity: 1;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.js .walk-gate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(7, 13, 10, 0.18) 0%, transparent 42%, rgba(7, 13, 10, 0.28) 100%);
+  opacity: 0;
+  animation: walkField 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.walk-gate__glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      520px circle at var(--mx) var(--my),
+      rgba(34, 197, 94, 0.14),
+      rgba(13, 59, 46, 0.08) 36%,
+      transparent 64%
+    );
+  opacity: 0.78;
+  transition: opacity 0.35s ease;
+}
+
+html.js .walk-gate.is-lit .walk-gate__glow {
+  opacity: 1;
 }
 
 html.js body.is-arrived .walk-gate {
-  clip-path: inset(0 0 100% 0);
   opacity: 0;
   pointer-events: none;
 }
 
-.walk-gate__line {
-  display: block;
-  width: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--accent), rgba(63, 185, 80, 0.15));
-}
-
-.walk-gate__name {
+.display-name,
+.walk-gate__name,
+.hero-name {
   margin: 0;
   max-width: none;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.5rem, 8vw, 5.5rem);
+  font-size: clamp(2.75rem, 8vw, 6rem);
   line-height: 0.96;
   letter-spacing: -0.04em;
   color: var(--ink);
-  text-wrap: balance;
+  text-wrap: unset;
 }
 
-html.js body.is-walking .walk-gate__line {
-  animation: walkLine 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+.name-line {
+  display: block;
+  white-space: nowrap;
 }
 
-html.js body.is-walking .walk-gate__name {
-  animation: walkReveal 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+.walk-gate__name {
+  position: fixed;
+  z-index: 1;
+  left: max(16px, calc((100vw - min(100vw - 32px, var(--max))) / 2));
+  top: 38%;
+  width: max-content;
+  max-width: none;
+  overflow: visible;
+  opacity: 0;
+}
+
+.walk-gate__name.is-placed {
+  opacity: 1;
+}
+
+html.js body.is-walking .walk-gate__name.is-placed {
+  animation: walkNameIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 html.js body.is-walking .hero .walk-stop {
   opacity: 0;
   transform: translate3d(0, 22px, 0);
   filter: blur(6px);
+}
+
+html.js body.is-walking .hero .hero-name.walk-stop {
+  transform: none;
+  filter: none;
 }
 
 html.js body.is-arrived .hero .walk-stop {
@@ -512,14 +562,6 @@ main.scenes {
 
 .hero-name {
   margin: 0;
-  max-width: none;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2.75rem, 8vw, 6rem);
-  line-height: 0.96;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-  text-wrap: balance;
 }
 
 .hero-eyebrow {
@@ -743,9 +785,36 @@ main.scenes {
 }
 
 .skill-icon img {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   display: block;
+  object-fit: contain;
+  object-position: center;
+}
+
+.skill-icon img[src*="javascript.svg"],
+.skill-icon img[src*="typescript.svg"] {
+  width: 28px;
+  height: 28px;
+}
+
+.skill-icon img[src*="java.svg"] {
+  width: 46px;
+  height: 46px;
+}
+
+.skill-icon img[src*="python.svg"],
+.skill-icon img[src*="react.svg"],
+.skill-icon img[src*="mysql.svg"],
+.skill-icon img[src*="kotlin.svg"] {
+  width: 44px;
+  height: 44px;
+}
+
+.skill-icon img[src*="nodejs.svg"],
+.skill-icon img[src*="supabase.svg"] {
+  width: 40px;
+  height: 40px;
 }
 
 .about-grid.is-visible .skill-icon img {
@@ -1213,33 +1282,157 @@ main.scenes {
   box-sizing: border-box;
 }
 
-#cv {
+#cv,
+#contact {
   overflow: hidden;
 }
 
-.cv-code {
+.cv-paper {
   position: absolute;
   inset: 0;
   z-index: 0;
-  width: 100%;
-  height: 100%;
   pointer-events: none;
-  opacity: 0.28;
+  background-color: #070d0a;
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 0,
+      transparent calc((100% - min(100% - 32px, var(--max))) / 2 - 18px),
+      rgba(34, 197, 94, 0.34) calc((100% - min(100% - 32px, var(--max))) / 2 - 18px),
+      rgba(34, 197, 94, 0.34) calc((100% - min(100% - 32px, var(--max))) / 2 - 17px),
+      transparent calc((100% - min(100% - 32px, var(--max))) / 2 - 17px)
+    ),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0,
+      transparent 31px,
+      rgba(230, 237, 243, 0.055) 31px,
+      rgba(230, 237, 243, 0.055) 32px
+    ),
+    linear-gradient(180deg, rgba(13, 59, 46, 0.18), transparent 42%, transparent 70%, rgba(7, 13, 10, 0.2));
+  background-repeat: no-repeat, repeat, no-repeat;
+  mask-image: linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent);
 }
 
-.contact-signal {
+#cv::before {
+  content: "";
   position: absolute;
   inset: 0;
   z-index: 0;
-  width: 100%;
-  height: 100%;
   pointer-events: none;
-  opacity: 0.72;
+  background:
+    linear-gradient(90deg, rgba(7, 13, 10, 0.04), transparent 22%, transparent 78%, rgba(7, 13, 10, 0.16)),
+    linear-gradient(180deg, rgba(7, 13, 10, 0.18), transparent 22%, transparent 78%, rgba(7, 13, 10, 0.22));
 }
 
 @media (max-width: 860px) {
-  .contact-signal {
-    opacity: 0.46;
+  .cv-paper {
+    background-image:
+      linear-gradient(90deg, transparent 14px, rgba(34, 197, 94, 0.28) 14px, rgba(34, 197, 94, 0.28) 15px, transparent 15px),
+      repeating-linear-gradient(
+        180deg,
+        transparent 0,
+        transparent 27px,
+        rgba(230, 237, 243, 0.045) 27px,
+        rgba(230, 237, 243, 0.045) 28px
+      ),
+      linear-gradient(180deg, rgba(13, 59, 46, 0.14), transparent 48%, rgba(7, 13, 10, 0.16));
+  }
+
+  #cv::before {
+    opacity: 0.9;
+  }
+}
+
+.contact-marks {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 52px);
+  justify-content: end;
+  align-content: center;
+  justify-items: center;
+  align-items: center;
+  gap: 28px 32px;
+  padding: calc(var(--header-h) + 28px) clamp(20px, 7vw, 88px) 36px;
+}
+
+#contact::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 42% 70% at 88% 52%, rgba(13, 59, 46, 0.34), transparent 68%),
+    linear-gradient(90deg, transparent 58%, rgba(7, 13, 10, 0.18));
+}
+
+.contact-marks img {
+  position: static;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  object-position: center;
+  opacity: 0.36;
+  filter: grayscale(1) brightness(1.52) contrast(1.06);
+}
+
+.contact-marks img[src*="javascript.svg"],
+.contact-marks img[src*="typescript.svg"] {
+  width: 34px;
+  height: 34px;
+  opacity: 0.32;
+  filter: grayscale(1) brightness(1.22) contrast(1.02);
+}
+
+.contact-marks img[src*="java.svg"],
+.contact-marks img[src*="mysql.svg"],
+.contact-marks img[src*="kotlin.svg"] {
+  filter: grayscale(1) brightness(1.64) contrast(1.08);
+}
+
+@media (max-width: 980px) {
+  #contact.scene {
+    padding-bottom: 176px;
+  }
+
+  .contact-marks {
+    grid-template-columns: repeat(3, 28px);
+    grid-template-rows: repeat(3, 28px);
+    gap: 10px 12px;
+    justify-content: center;
+    align-content: end;
+    padding: 0 16px 28px;
+  }
+
+  .contact-marks img,
+  .contact-marks img[src*="java.svg"],
+  .contact-marks img[src*="python.svg"],
+  .contact-marks img[src*="react.svg"],
+  .contact-marks img[src*="mysql.svg"],
+  .contact-marks img[src*="nodejs.svg"],
+  .contact-marks img[src*="kotlin.svg"],
+  .contact-marks img[src*="supabase.svg"] {
+    width: 24px;
+    height: 24px;
+    opacity: 0.28;
+  }
+
+  .contact-marks img[src*="javascript.svg"],
+  .contact-marks img[src*="typescript.svg"] {
+    width: 22px;
+    height: 22px;
+    opacity: 0.24;
+  }
+
+  #contact::before {
+    background:
+      radial-gradient(ellipse 70% 36% at 50% 92%, rgba(13, 59, 46, 0.28), transparent 70%);
   }
 }
 
@@ -1660,14 +1853,19 @@ main.scenes {
   to { opacity: 1; }
 }
 
-@keyframes walkLine {
-  from { width: 0; opacity: 0; }
-  to { width: 72px; opacity: 1; }
+@keyframes walkField {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-@keyframes walkReveal {
-  from { opacity: 0.88; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
+@keyframes walkNameIn {
+  from { opacity: 0.78; }
+  to { opacity: 1; }
+}
+
+@keyframes markDrift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(8px, -12px, 0); }
 }
 
 @keyframes scrollPulse {
@@ -1732,17 +1930,17 @@ main.scenes {
   .hero-tagline,
   .hero-cta,
   .project-detail,
-  .walk-gate__line,
-  .walk-gate__name {
+  .walk-gate__name,
+  html.js .walk-gate::before {
     animation: none !important;
   }
 
-  .cv-code {
-    opacity: 0.16;
+  .cv-paper {
+    opacity: 0.72;
   }
 
-  .contact-signal {
-    opacity: 0.18;
+  .contact-marks img {
+    animation: none !important;
   }
 
   html.js .walk-gate,
@@ -1768,7 +1966,8 @@ main.scenes {
     transition: none !important;
   }
 
-  .scene-glow {
+  .scene-glow,
+  .walk-gate__glow {
     opacity: 0.55;
     background:
       radial-gradient(
@@ -1847,7 +2046,8 @@ main.scenes {
 }
 
 @media (pointer: coarse) {
-  .scene-glow {
+  .scene-glow,
+  .walk-gate__glow {
     background:
       radial-gradient(
         520px circle at 50% 36%,
@@ -1858,8 +2058,10 @@ main.scenes {
 }
 
 @media (max-width: 860px) {
-  .hero-name {
-    font-size: clamp(2.35rem, 11vw, 4rem);
+  .hero-name,
+  .walk-gate__name,
+  .display-name {
+    font-size: min(4rem, calc((100vw - 40px) / 9));
     max-width: none;
   }
 

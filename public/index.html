@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=contact2">
+  <link rel="stylesheet" href="styles.css?v=hero12">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -47,9 +47,12 @@
   </script>
 </head>
 <body>
-  <div class="walk-gate" id="walkGate" aria-hidden="true">
-    <span class="walk-gate__line" aria-hidden="true"></span>
-    <p class="walk-gate__name">Iván Martín Molina</p>
+  <div class="walk-gate" id="walkGate" aria-hidden="true" data-glow>
+    <div class="walk-gate__glow" aria-hidden="true"></div>
+    <p class="walk-gate__name display-name" id="walkGateName" aria-hidden="true">
+      <span class="name-line">Iván Martín</span>
+      <span class="name-line">Molina</span>
+    </p>
   </div>
   <div class="scroll-progress" aria-hidden="true"><div class="scroll-progress__bar" id="scrollProgressBar"></div></div>
   <div class="atmosphere" aria-hidden="true"></div>
@@ -79,7 +82,10 @@
     <section class="scene hero" data-scene="top" data-glow>
       <div class="scene-glow" aria-hidden="true"></div>
       <div class="scene-inner">
-        <h1 class="hero-name walk-stop" id="heroName">Iván Martín Molina</h1>
+        <h1 class="hero-name walk-stop display-name" id="heroName" aria-label="Iván Martín Molina">
+          <span class="name-line">Iván Martín</span>
+          <span class="name-line">Molina</span>
+        </h1>
         <p class="hero-eyebrow walk-stop" data-i18n="hero.eyebrow">Estudiante DAM · 2º curso</p>
         <p class="hero-tagline walk-stop" id="heroTagline"></p>
         <p class="hero-status walk-stop" data-i18n="hero.status">Prácticas · Erasmus+ 2027</p>
@@ -169,7 +175,7 @@
     </section>
 
     <section class="scene section" id="cv" data-scene="cv" data-glow>
-      <canvas class="cv-code" id="cvCode" aria-hidden="true"></canvas>
+      <div class="cv-paper" aria-hidden="true"></div>
       <div class="scene-glow" aria-hidden="true"></div>
       <div class="scene-inner">
         <div class="section-head reveal">
@@ -184,7 +190,17 @@
     </section>
 
     <section class="scene section section-contact" id="contact" data-scene="contact" data-glow>
-      <canvas class="contact-signal" id="contactSignal" aria-hidden="true"></canvas>
+      <div class="contact-marks" id="contactMarks" aria-hidden="true">
+        <img src="assets/skills/java.svg" data-site-src="/assets/skills/java.svg" alt="" width="72" height="72">
+        <img src="assets/skills/javascript.svg" data-site-src="/assets/skills/javascript.svg" alt="" width="72" height="72">
+        <img src="assets/skills/typescript.svg" data-site-src="/assets/skills/typescript.svg" alt="" width="72" height="72">
+        <img src="assets/skills/python.svg" data-site-src="/assets/skills/python.svg" alt="" width="72" height="72">
+        <img src="assets/skills/react.svg" data-site-src="/assets/skills/react.svg" alt="" width="72" height="72">
+        <img src="assets/skills/mysql.svg" data-site-src="/assets/skills/mysql.svg" alt="" width="72" height="72">
+        <img src="assets/skills/nodejs.svg" data-site-src="/assets/skills/nodejs.svg" alt="" width="72" height="72">
+        <img src="assets/skills/kotlin.svg" data-site-src="/assets/skills/kotlin.svg" alt="" width="72" height="72">
+        <img src="assets/skills/supabase.svg" data-site-src="/assets/skills/supabase.svg" alt="" width="72" height="72">
+      </div>
       <div class="scene-glow" aria-hidden="true"></div>
       <div class="scene-inner">
         <div class="section-head reveal">
@@ -216,6 +232,6 @@
 
   <script src="site-base.js"></script>
   <script src="i18n.js"></script>
-  <script src="app.js?v=contact2"></script>
+  <script src="app.js?v=hero12"></script>
 </body>
 </html>
